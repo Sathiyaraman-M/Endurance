@@ -3,20 +3,18 @@
 public class RoleClaimService : IRoleClaimService
 {
     private readonly LibraryDbContext _dbContext;
-    private readonly IMapper _mapper;
     private readonly ICurrentUserService _currentUserService;
 
-    public RoleClaimService(LibraryDbContext dbContext, IMapper mapper, ICurrentUserService currentUserService)
+    public RoleClaimService(LibraryDbContext dbContext, ICurrentUserService currentUserService)
     {
         _dbContext = dbContext;
-        _mapper = mapper;
         _currentUserService = currentUserService;
     }
 
     public async Task<Result<List<RoleClaimResponse>>> GetAllAsync()
     {
         var roleClaims = await _dbContext.RoleClaims.ToListAsync();
-        var roleClaimsResponse = _mapper.Map<List<RoleClaimResponse>>(roleClaims);
+        var roleClaimsResponse = roleClaims.ToRoleClaimResponses();
         return await Result<List<RoleClaimResponse>>.SuccessAsync(roleClaimsResponse);
     }
 
@@ -28,7 +26,7 @@ public class RoleClaimService : IRoleClaimService
     public async Task<Result<RoleClaimResponse>> GetByIdAsync(int id)
     {
         var roleClaim = await _dbContext.RoleClaims.SingleOrDefaultAsync(x => x.Id == id);
-        var roleClaimResponse = _mapper.Map<RoleClaimResponse>(roleClaim);
+        var roleClaimResponse = roleClaim.ToRoleClaimResponse();
         return await Result<RoleClaimResponse>.SuccessAsync(roleClaimResponse);
     }
 
@@ -38,7 +36,7 @@ public class RoleClaimService : IRoleClaimService
             .Include(x => x.Role)
             .Where(x => x.RoleId == roleId)
             .ToListAsync();
-        var roleClaimsResponse = _mapper.Map<List<RoleClaimResponse>>(roleClaims);
+        var roleClaimsResponse = roleClaims.ToRoleClaimResponses();
         return await Result<List<RoleClaimResponse>>.SuccessAsync(roleClaimsResponse);
     }
 
@@ -59,7 +57,7 @@ public class RoleClaimService : IRoleClaimService
             {
                 return await Result<string>.FailAsync("Similar Role Claim already exists.");
             }
-            var roleClaim = _mapper.Map<ApplicationRoleClaim>(request);
+            var roleClaim = request.ToApplicationRoleClaim();
             await _dbContext.RoleClaims.AddAsync(roleClaim);
             await _dbContext.SaveChangesAsync(_currentUserService.UserId);
             return await Result<string>.SuccessAsync(string.Format("Role Claim {0} created.", request.Value));

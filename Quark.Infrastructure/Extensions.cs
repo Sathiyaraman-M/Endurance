@@ -1,4 +1,3 @@
-﻿global using AutoMapper;
 global using Microsoft.AspNetCore.Identity;
 global using Microsoft.EntityFrameworkCore;
 global using Quark.Core.Domain.Common;
@@ -30,11 +29,6 @@ namespace Quark.Infrastructure.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static void AddInfrastructureMappings(this IServiceCollection services)
-    {
-        services.AddAutoMapper(Assembly.GetExecutingAssembly());
-    }
-
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
         services.AddTransient(typeof(IRepositoryAsync<,>), typeof(RepositoryAsync<,>));

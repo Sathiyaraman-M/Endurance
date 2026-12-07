@@ -10,12 +10,9 @@ public class GetBookByIdQuery : IRequest<Result<BookResponse>>
 internal class GetBookBydIdQueryHandler : IRequestHandler<GetBookByIdQuery, Result<BookResponse>>
 {
     private readonly IUnitOfWork<Guid> _unitOfWork;
-    private readonly IMapper _mapper;
-
-    public GetBookBydIdQueryHandler(IUnitOfWork<Guid> unitOfWork, IMapper mapper)
+    public GetBookBydIdQueryHandler(IUnitOfWork<Guid> unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     public async Task<Result<BookResponse>> Handle(GetBookByIdQuery request, CancellationToken cancellationToken)
@@ -40,7 +37,7 @@ internal class GetBookBydIdQueryHandler : IRequestHandler<GetBookByIdQuery, Resu
             LostCopies = book.LostCopies,
             ImageUrl = book.ImageUrl,
             UnknownStatusCopies = book.UnknownStatusCopies,
-            BookHeaders = _mapper.Map<List<BookHeaderResponse>>(book.BookHeaders),
+            BookHeaders = book.BookHeaders.ToBookHeaderResponses(),
         };
         return await Result<BookResponse>.SuccessAsync(bookResponse);
     }

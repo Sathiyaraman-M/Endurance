@@ -32,7 +32,6 @@ builder.Services.AddApplicationLayer();
 builder.Services.AddApplicationServices();
 builder.Services.AddRepositories();
 builder.Services.RegisterSwagger();
-builder.Services.AddInfrastructureMappings();
 //builder.Services.AddHangfire(x => x.UseSqlServerStorage(connectionString));
 //builder.Services.AddHangfireServer();
 builder.Services.AddControllers().AddFluentValidation(fv => fv.RegisterValidatorsFromAssemblyContaining<AppConfiguration>());

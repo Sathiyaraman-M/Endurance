@@ -2,7 +2,7 @@
 
 This is my first major full-fledged project through which I learnt the _Clean Architecture_ principles.
 
-The project uses the complete .NET Stack from Blazor to ASP.NET Core 6.0, backed with Microsoft SQL Server. It also uses other open source components such as MudBlazor, LazyCache, AutoMapper, HangFire, MediatR
+The project uses the complete .NET Stack from Blazor to ASP.NET Core 6.0, backed with Microsoft SQL Server. It also uses other open source components such as MudBlazor, LazyCache, HangFire, MediatR
 
 
 ## Steps to run this project

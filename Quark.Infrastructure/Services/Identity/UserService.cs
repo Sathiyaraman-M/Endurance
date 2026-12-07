@@ -12,16 +12,14 @@ namespace Quark.Infrastructure.Services.Identity;
 public class UserService : IUserService
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IMapper _mapper;
     private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly ICurrentUserService _currentUserService;
     private readonly IMailService _mailService;
     private readonly IExcelService _excelService;
 
-    public UserService(UserManager<ApplicationUser> userManager, IMapper mapper, RoleManager<ApplicationRole> roleManager, ICurrentUserService currentUserService, IMailService mailService, IExcelService excelService)
+    public UserService(UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager, ICurrentUserService currentUserService, IMailService mailService, IExcelService excelService)
     {
         _userManager = userManager;
-        _mapper = mapper;
         _roleManager = roleManager;
         _currentUserService = currentUserService;
         _mailService = mailService;
@@ -65,13 +63,13 @@ public class UserService : IUserService
 
     public async Task<Result<List<UserResponse>>> GetAllAsync()
     {
-        var result = _mapper.Map<List<UserResponse>>(await _userManager.Users.ToListAsync());
+        var result = (await _userManager.Users.ToListAsync()).ToUserResponses();
         return await Result<List<UserResponse>>.SuccessAsync(result);
     }
 
     public async Task<IResult<UserResponse>> GetAsync(string userId)
     {
-        return await Result<UserResponse>.SuccessAsync(_mapper.Map<UserResponse>(await _userManager.FindByIdAsync(userId)));
+        return await Result<UserResponse>.SuccessAsync((await _userManager.FindByIdAsync(userId)).ToUserResponse());
     }
 
     public async Task<int> GetCountAsync()

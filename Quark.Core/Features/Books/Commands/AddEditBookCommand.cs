@@ -20,12 +20,9 @@ public class AddEditBookCommand : IRequest<Result<Guid>>
 internal class AddEditBookCommandHandler : IRequestHandler<AddEditBookCommand, Result<Guid>>
 {
     private readonly IUnitOfWork<Guid> _unitOfWork;
-    private readonly IMapper _mapper;
-
-    public AddEditBookCommandHandler(IUnitOfWork<Guid> unitOfWork, IMapper mapper)
+    public AddEditBookCommandHandler(IUnitOfWork<Guid> unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     private bool IsCheckedOut(BookHeaderResponse bookHeader)
