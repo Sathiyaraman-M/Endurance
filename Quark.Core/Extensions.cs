@@ -1,4 +1,3 @@
-﻿global using AutoMapper;
 global using FluentValidation;
 global using LazyCache;
 global using MediatR;
@@ -58,7 +57,6 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationLayer(this IServiceCollection services)
     {
-        services.AddAutoMapper(Assembly.GetExecutingAssembly());
         services.AddMediatR(Assembly.GetExecutingAssembly());
         return services;
     }

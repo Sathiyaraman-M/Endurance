@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Quark.Core;
 using Quark.Core.Responses.Identity;
 
@@ -12,7 +11,6 @@ public partial class RolePermissions
 
     private PermissionResponse _model;
     private Dictionary<string, List<RoleClaimResponse>> GroupedRoleClaims { get; } = new();
-    private IMapper _mapper;
     private RoleClaimResponse _roleClaims = new();
     private RoleClaimResponse _selectedItem = new();
     private string _searchString = "";
@@ -31,7 +29,6 @@ public partial class RolePermissions
 
     private async Task GetRolePermissionsAsync()
     {
-        _mapper = new MapperConfiguration(c => { c.AddProfile<IdentityProfile>(); }).CreateMapper();
         var roleId = Id;
         var result = await _roleHttpClient.GetPermissionsAsync(roleId);
         if (result.Succeeded)
@@ -66,7 +63,7 @@ public partial class RolePermissions
 
     private async Task SaveAsync()
     {
-        var request = _mapper.Map<PermissionResponse, PermissionRequest>(_model);
+        var request = _model.ToPermissionRequest();
         var result = await _roleHttpClient.UpdatePermissionsAsync(request);
         if (result.Succeeded)
         {

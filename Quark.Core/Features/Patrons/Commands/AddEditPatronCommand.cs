@@ -17,12 +17,9 @@ public class AddEditPatronCommand : IRequest<Result<Guid>>
 public class AddEditPatronCommandHandler : IRequestHandler<AddEditPatronCommand, Result<Guid>>
 {
     private readonly IUnitOfWork<Guid> _unitOfWork;
-    private readonly IMapper _mapper;
-
-    public AddEditPatronCommandHandler(IUnitOfWork<Guid> unitOfWork, IMapper mapper)
+    public AddEditPatronCommandHandler(IUnitOfWork<Guid> unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     public async Task<Result<Guid>> Handle(AddEditPatronCommand request, CancellationToken cancellationToken)
@@ -31,7 +28,7 @@ public class AddEditPatronCommandHandler : IRequestHandler<AddEditPatronCommand,
         {
             return await Result<Guid>.FailAsync("Register number already exists!");
         }
-        var patron = _mapper.Map<Patron>(request);
+        var patron = request.ToPatron();
         if (request.Id == Guid.Empty)
         {
             await _unitOfWork.Repository<Patron>().AddAsync(patron);

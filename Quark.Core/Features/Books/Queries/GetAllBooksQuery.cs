@@ -24,12 +24,9 @@ public class GetAllBooksQuery : IRequest<PaginatedResult<BookResponse>>
 internal class GetAllBooksQueryHandler : IRequestHandler<GetAllBooksQuery, PaginatedResult<BookResponse>>
 {
     private readonly IUnitOfWork<Guid> _unitOfWork;
-    private readonly IMapper _mapper;
-
-    public GetAllBooksQueryHandler(IUnitOfWork<Guid> unitOfWork, IMapper mapper)
+    public GetAllBooksQueryHandler(IUnitOfWork<Guid> unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     public Task<PaginatedResult<BookResponse>> Handle(GetAllBooksQuery request, CancellationToken cancellationToken)
@@ -52,7 +49,13 @@ internal class GetAllBooksQueryHandler : IRequestHandler<GetAllBooksQuery, Pagin
             DamagedCopies = e.DamagedCopies,
             LostCopies = e.LostCopies,
             UnknownStatusCopies = e.UnknownStatusCopies,
-            BookHeaders = _mapper.Map<List<BookHeaderResponse>>(e.BookHeaders)
+            BookHeaders = e.BookHeaders.Select(header => new BookHeaderResponse
+            {
+                Id = header.Id,
+                Barcode = header.Barcode,
+                Condition = header.Condition,
+                BookId = header.BookId
+            }).ToList()
         };
         var bookSpec = new BookFilterSpecification(request.SearchString);
         if (request.OrderBy?.Any() != true)

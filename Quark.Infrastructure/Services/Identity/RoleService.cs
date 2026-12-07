@@ -8,12 +8,10 @@ public class RoleService : IRoleService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IRoleClaimService _roleClaimService;
     private readonly ICurrentUserService _currentUserService;
-    private readonly IMapper _mapper;
 
-    public RoleService(RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IRoleClaimService roleClaimService, ICurrentUserService currentUserService, IMapper mapper)
+    public RoleService(RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IRoleClaimService roleClaimService, ICurrentUserService currentUserService)
     {
         _roleManager = roleManager;
-        _mapper = mapper;
         _userManager = userManager;
         _roleClaimService = roleClaimService;
         _currentUserService = currentUserService;
@@ -52,7 +50,7 @@ public class RoleService : IRoleService
     public async Task<Result<List<RoleResponse>>> GetAllAsync()
     {
         var roles = await _roleManager.Roles.ToListAsync();
-        var rolesResponse = _mapper.Map<List<RoleResponse>>(roles);
+        var rolesResponse = roles.ToRoleResponses();
         return await Result<List<RoleResponse>>.SuccessAsync(rolesResponse);
     }
 
@@ -115,7 +113,7 @@ public class RoleService : IRoleService
     public async Task<Result<RoleResponse>> GetByIdAsync(string id)
     {
         var roles = await _roleManager.Roles.SingleOrDefaultAsync(x => x.Id == id);
-        var rolesResponse = _mapper.Map<RoleResponse>(roles);
+        var rolesResponse = roles.ToRoleResponse();
         return await Result<RoleResponse>.SuccessAsync(rolesResponse);
     }
 

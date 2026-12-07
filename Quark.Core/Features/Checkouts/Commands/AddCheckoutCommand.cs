@@ -14,12 +14,9 @@ public class AddCheckoutCommand : IRequest<Result<Guid>>
 internal class AddCheckoutCommandHandler : IRequestHandler<AddCheckoutCommand, Result<Guid>>
 {
     private readonly IUnitOfWork<Guid> _unitOfWork;
-    private readonly IMapper _mapper;
-
-    public AddCheckoutCommandHandler(IUnitOfWork<Guid> unitOfWork, IMapper mapper)
+    public AddCheckoutCommandHandler(IUnitOfWork<Guid> unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     public async Task<Result<Guid>> Handle(AddCheckoutCommand request, CancellationToken cancellationToken)
@@ -40,7 +37,7 @@ internal class AddCheckoutCommandHandler : IRequestHandler<AddCheckoutCommand, R
         {
             return await Result<Guid>.FailAsync("Cannot checkout! Day-limit reached!");
         }
-        var checkout = _mapper.Map<Checkout>(request);
+        var checkout = request.ToCheckout();
         await _unitOfWork.Repository<Checkout>().AddAsync(checkout);
         await _unitOfWork.Commit(cancellationToken);
         return await Result<Guid>.SuccessAsync(request.Id, "Checked out successfully");
